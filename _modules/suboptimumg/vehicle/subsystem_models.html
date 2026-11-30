@@ -692,12 +692,8 @@
     <span class="n">ratio</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">gt</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Gear ratio (wheel_rpm = motor_rpm / ratio)"</span><span class="p">)</span>
     <span class="n">regen_percent</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">ge</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">le</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Regenerative braking percentage (0-1)"</span><span class="p">)</span>
     <span class="n">max_regen</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">ge</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Maximum regenerative power (W)"</span><span class="p">)</span>
-    <span class="n">coast_trigger</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-        <span class="n">gt</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Speed above which the car starts coasting (m/s)"</span>
-    <span class="p">)</span>
-    <span class="n">coast_release_offset</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-        <span class="n">ge</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
-        <span class="n">description</span><span class="o">=</span><span class="s2">"How far below the coast trigger speed must drop for coasting to end (m/s)"</span><span class="p">,</span>
+    <span class="n">speed_limit</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">gt</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Speed the car holds instead of accelerating past, on endurance (m/s)"</span>
     <span class="p">)</span>
     <span class="n">moi_gb</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"MOI (kg-m^2) of gearbox as seen by tire"</span><span class="p">)</span>
 
@@ -721,26 +717,6 @@
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">regen_percent</span> <span class="o">==</span> <span class="mi">1</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">max_regen</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
             <span class="nb">print</span><span class="p">(</span>
                 <span class="s2">"WARNING: Regen percent is 1 but max regen is not specified. This will result in no regen braking"</span>
-            <span class="p">)</span>
-        <span class="k">return</span> <span class="bp">self</span></div>
-
-
-<div class="viewcode-block" id="PowertrainModel.validate_coasting_can_end">
-<a class="viewcode-back" href="../../../_autosummary/suboptimumg.vehicle.subsystem_models.html#suboptimumg.vehicle.subsystem_models.PowertrainModel.validate_coasting_can_end">[docs]</a>
-    <span class="nd">@model_validator</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"after"</span><span class="p">)</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">validate_coasting_can_end</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">PowertrainModel</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Ensure the car can stop coasting.</span>
-
-<span class="sd">        Notes</span>
-<span class="sd">        -----</span>
-<span class="sd">        Coasting ends once speed drops below `coast_trigger - coast_release_offset`. If that</span>
-<span class="sd">        speed is zero or less, the car coasts until it stops and the lap simulation fails.</span>
-<span class="sd">        """</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">coast_trigger</span> <span class="o">&lt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">coast_release_offset</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"Coast trigger </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">coast_trigger</span><span class="si">}</span><span class="s2"> m/s must be above the coast release offset of "</span>
-                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">coast_release_offset</span><span class="si">}</span><span class="s2"> m/s, or the car never stops coasting"</span>
             <span class="p">)</span>
         <span class="k">return</span> <span class="bp">self</span></div>
 </div>

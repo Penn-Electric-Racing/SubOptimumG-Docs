@@ -338,7 +338,9 @@
   <h1>Source code for suboptimumg.sweep.types</h1><div class="highlight"><pre>
 <span></span><span class="kn">from</span><span class="w"> </span><span class="nn">enum</span><span class="w"> </span><span class="kn">import</span> <span class="n">Enum</span>
 
-<span class="n">COAST_TRIGGER_PARAM</span> <span class="o">=</span> <span class="s2">"pwrtn.coast_trigger"</span>
+<span class="n">SPEED_LIMIT_PARAM</span> <span class="o">=</span> <span class="s2">"pwrtn.speed_limit"</span>
+<span class="n">TOTAL_POWER_LIMIT_PARAM</span> <span class="o">=</span> <span class="s2">"accum.total_pow_lim"</span>
+<span class="n">MOTOR_POWER_LIMIT_PARAM</span> <span class="o">=</span> <span class="s2">"pwrtn.motor.pow_lim"</span>
 
 
 <div class="viewcode-block" id="SweepMetric">
@@ -365,7 +367,8 @@
 <span class="k">class</span><span class="w"> </span><span class="nc">EnergyGridMetric</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">Enum</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Metrics that only an energy grid sweep produces, on top of `SweepMetric`."""</span>
 
-    <span class="n">SOLVED_COAST_TRIGGER</span> <span class="o">=</span> <span class="s2">"solved_coast_trigger"</span>
+    <span class="n">SOLVED_SPEED_LIMIT</span> <span class="o">=</span> <span class="s2">"solved_speed_limit"</span>
+    <span class="n">SOLVED_POWER_LIMIT</span> <span class="o">=</span> <span class="s2">"solved_power_limit"</span>
     <span class="n">FEASIBLE</span> <span class="o">=</span> <span class="s2">"feasible"</span></div>
 
 

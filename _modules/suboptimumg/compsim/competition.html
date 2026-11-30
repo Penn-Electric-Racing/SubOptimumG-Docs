@@ -516,7 +516,7 @@
 <div class="viewcode-block" id="Competition.endurance_event">
 <a class="viewcode-back" href="../../../_autosummary/suboptimumg.compsim.competition.html#suboptimumg.compsim.competition.Competition.endurance_event">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">endurance_event</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span> <span class="n">extract_internal_data</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">use_coast</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">extract_internal_data</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">use_speed_limit</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">EventResults</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Simulates the endurance event in the competition.</span>
@@ -525,8 +525,8 @@
 <span class="sd">        ----------</span>
 <span class="sd">        extract_internal_data : bool, optional</span>
 <span class="sd">            Whether to extract internal data during the simulation, by default False.</span>
-<span class="sd">        use_coast : bool, optional</span>
-<span class="sd">            Whether to allow the car to coast and regen instead of braking, by default True.</span>
+<span class="sd">        use_speed_limit : bool, optional</span>
+<span class="sd">            Whether the car holds its speed limit instead of accelerating past it, by default True.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -541,7 +541,7 @@
             <span class="n">track</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">endurance</span><span class="p">,</span>
             <span class="n">multilap</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
             <span class="n">initial_velocity</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span>
-            <span class="n">use_coast</span><span class="o">=</span><span class="n">use_coast</span><span class="p">,</span>
+            <span class="n">use_speed_limit</span><span class="o">=</span><span class="n">use_speed_limit</span><span class="p">,</span>
             <span class="n">extract_internal_data</span><span class="o">=</span><span class="n">extract_internal_data</span><span class="p">,</span>
         <span class="p">)</span>
 

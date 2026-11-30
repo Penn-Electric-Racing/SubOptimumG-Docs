@@ -342,7 +342,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">itertools</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Iterator</span><span class="p">,</span> <span class="n">Sequence</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span><span class="p">,</span> <span class="n">Literal</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span><span class="p">,</span> <span class="n">Literal</span><span class="p">,</span> <span class="n">Self</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">numpy.typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">NDArray</span>
@@ -428,29 +428,58 @@
 <span class="n">SweepInput</span> <span class="o">=</span> <span class="n">SweepParamConfig</span> <span class="o">|</span> <span class="n">CategoricalSweepInput</span> <span class="o">|</span> <span class="n">RelativeSweepInput</span>
 
 
-<div class="viewcode-block" id="CoastTriggerSearch">
-<a class="viewcode-back" href="../../../_autosummary/suboptimumg.sweep.models.html#suboptimumg.sweep.models.CoastTriggerSearch">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">CoastTriggerSearch</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Settings for the search of the coast trigger that spends exactly the usable pack energy."""</span>
+<div class="viewcode-block" id="LimitSearch">
+<a class="viewcode-back" href="../../../_autosummary/suboptimumg.sweep.models.html#suboptimumg.sweep.models.LimitSearch">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">LimitSearch</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Settings shared by every search of the endurance limit that spends exactly the usable pack energy."""</span>
 
     <span class="n">model_config</span> <span class="o">=</span> <span class="n">ConfigDict</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">extra</span><span class="o">=</span><span class="s2">"forbid"</span><span class="p">)</span>
 
-    <span class="n">bounds</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-        <span class="n">default</span><span class="o">=</span><span class="p">(</span><span class="mf">5.0</span><span class="p">,</span> <span class="mf">50.0</span><span class="p">),</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Lowest and highest coast trigger to consider (m/s)"</span>
-    <span class="p">)</span>
-    <span class="n">tolerance</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">gt</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Accuracy of the coast trigger (m/s)"</span><span class="p">)</span>
+    <span class="n">bounds</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"Lowest and highest limit to consider"</span><span class="p">)</span>
+    <span class="n">tolerance</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">gt</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Accuracy of the limit"</span><span class="p">)</span>
     <span class="n">max_iterations</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mi">40</span><span class="p">,</span> <span class="n">gt</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Most search steps per grid point"</span><span class="p">)</span>
 
-<div class="viewcode-block" id="CoastTriggerSearch.check_bounds_are_ordered">
-<a class="viewcode-back" href="../../../_autosummary/suboptimumg.sweep.models.html#suboptimumg.sweep.models.CoastTriggerSearch.check_bounds_are_ordered">[docs]</a>
+<div class="viewcode-block" id="LimitSearch.check_bounds_are_ordered">
+<a class="viewcode-back" href="../../../_autosummary/suboptimumg.sweep.models.html#suboptimumg.sweep.models.LimitSearch.check_bounds_are_ordered">[docs]</a>
     <span class="nd">@model_validator</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"after"</span><span class="p">)</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">check_bounds_are_ordered</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CoastTriggerSearch</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">check_bounds_are_ordered</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Ensure the lower bound is strictly below the upper bound."""</span>
         <span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">bounds</span>
         <span class="k">if</span> <span class="n">low</span> <span class="o">&gt;=</span> <span class="n">high</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Lower bound </span><span class="si">{</span><span class="n">low</span><span class="si">}</span><span class="s2"> must be less than upper bound </span><span class="si">{</span><span class="n">high</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
         <span class="k">return</span> <span class="bp">self</span></div>
 </div>
+
+
+
+<div class="viewcode-block" id="SpeedLimitSearch">
+<a class="viewcode-back" href="../../../_autosummary/suboptimumg.sweep.models.html#suboptimumg.sweep.models.SpeedLimitSearch">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">SpeedLimitSearch</span><span class="p">(</span><span class="n">LimitSearch</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Settings for the search of the speed limit that spends exactly the usable pack energy."""</span>
+
+    <span class="n">bounds</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="p">(</span><span class="mf">5.0</span><span class="p">,</span> <span class="mf">50.0</span><span class="p">),</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Lowest and highest speed limit to consider (m/s)"</span>
+    <span class="p">)</span>
+    <span class="n">tolerance</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">gt</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Accuracy of the speed limit (m/s)"</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="PowerLimitSearch">
+<a class="viewcode-back" href="../../../_autosummary/suboptimumg.sweep.models.html#suboptimumg.sweep.models.PowerLimitSearch">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">PowerLimitSearch</span><span class="p">(</span><span class="n">LimitSearch</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Settings for the search of the endurance power limit that spends exactly the usable pack energy.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    The limit searched is the total power limit on 4WD and the motor power limit otherwise, which cannot go below 25 kW.</span>
+<span class="sd">    The speed limit is off during the search, and the car's own power limit still applies to the other events.</span>
+<span class="sd">    """</span>
+
+    <span class="n">bounds</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="p">(</span><span class="mf">25e3</span><span class="p">,</span> <span class="mf">80e3</span><span class="p">),</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Lowest and highest power limit to consider (W)"</span>
+    <span class="p">)</span>
+    <span class="n">tolerance</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="mf">100.0</span><span class="p">,</span> <span class="n">gt</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">description</span><span class="o">=</span><span class="s2">"Accuracy of the power limit (W)"</span><span class="p">)</span></div>
 
 
 
@@ -530,29 +559,32 @@
 <div class="viewcode-block" id="EnergyGridSuccess">
 <a class="viewcode-back" href="../../../_autosummary/suboptimumg.sweep.models.html#suboptimumg.sweep.models.EnergyGridSuccess">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">EnergyGridSuccess</span><span class="p">(</span><span class="n">ConfigurationSuccess</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""A configuration simulated at the coast trigger found by the energy search."""</span>
+<span class="w">    </span><span class="sd">"""A configuration simulated at the speed or power limit found by the energy search."""</span>
 
-    <span class="n">solved_coast_trigger</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-        <span class="n">description</span><span class="o">=</span><span class="s2">"Coast trigger the results were simulated at (m/s)"</span>
+    <span class="n">solved_speed_limit</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"Speed limit endurance was simulated at, NaN for a power limit search (m/s)"</span>
+    <span class="p">)</span>
+    <span class="n">solved_power_limit</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"Power limit endurance was simulated at, NaN for a speed limit search (W)"</span>
     <span class="p">)</span>
     <span class="n">feasible</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-        <span class="n">description</span><span class="o">=</span><span class="s2">"Whether endurance fits in the usable pack energy at that coast trigger"</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"Whether endurance fits in the usable pack energy at that limit"</span>
     <span class="p">)</span></div>
 
 
 
-<div class="viewcode-block" id="CoastTriggerSolution">
-<a class="viewcode-back" href="../../../_autosummary/suboptimumg.sweep.models.html#suboptimumg.sweep.models.CoastTriggerSolution">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">CoastTriggerSolution</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Outcome of the coast trigger search for one configuration."""</span>
+<div class="viewcode-block" id="LimitSolution">
+<a class="viewcode-back" href="../../../_autosummary/suboptimumg.sweep.models.html#suboptimumg.sweep.models.LimitSolution">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">LimitSolution</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Outcome of the speed or power limit search for one configuration."""</span>
 
     <span class="n">model_config</span> <span class="o">=</span> <span class="n">ConfigDict</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
-    <span class="n">coast_trigger</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"Coast trigger the search settled on (m/s)"</span><span class="p">)</span>
+    <span class="n">limit</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"Limit the search settled on (m/s for speed, W for power)"</span><span class="p">)</span>
     <span class="n">feasible</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-        <span class="n">description</span><span class="o">=</span><span class="s2">"Whether endurance fits in the usable pack energy at that coast trigger"</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"Whether endurance fits in the usable pack energy at that limit"</span>
     <span class="p">)</span>
-    <span class="n">endurance_results</span><span class="p">:</span> <span class="n">EventResults</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"Endurance run at that coast trigger"</span><span class="p">)</span></div>
+    <span class="n">endurance_results</span><span class="p">:</span> <span class="n">EventResults</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="s2">"Endurance run at that limit"</span><span class="p">)</span></div>
 
 
 

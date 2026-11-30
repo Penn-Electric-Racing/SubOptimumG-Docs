@@ -492,14 +492,15 @@
 </dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="suboptimumg.vehicle.vehicle.Car.accelerate_forwards_dx">
-<span class="sig-name descname"><span class="pre">accelerate_forwards_dx</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">radius</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">distance_step</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">state</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/suboptimumg/vehicle/vehicle.html#Car.accelerate_forwards_dx"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#suboptimumg.vehicle.vehicle.Car.accelerate_forwards_dx" title="Link to this definition">#</a></dt>
-<dd><p>Advance the car forward by one distance step while accelerating.</p>
+<span class="sig-name descname"><span class="pre">accelerate_forwards_dx</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">radius</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">distance_step</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">state</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">speed_limit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">inf</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/suboptimumg/vehicle/vehicle.html#Car.accelerate_forwards_dx"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#suboptimumg.vehicle.vehicle.Car.accelerate_forwards_dx" title="Link to this definition">#</a></dt>
+<dd><p>Advance the car forward by one distance step, accelerating as hard as it can up to the speed limit.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>radius</strong> (<em>float</em>) – Radius of the current corner (m).</p></li>
 <li><p><strong>distance_step</strong> (<em>float</em>) – Distance to advance (m).</p></li>
 <li><p><strong>state</strong> (<a class="reference internal" href="suboptimumg.models.html#suboptimumg.models.SimulationState" title="suboptimumg.models.SimulationState"><em>SimulationState</em></a>) – Current simulation state.</p></li>
+<li><p><strong>speed_limit</strong> (<em>float</em><em>, </em><em>optional</em>) – Speed the car holds on part throttle instead of accelerating past (m/s), by default no limit. Above it, the car lifts off and slows under drag and rolling resistance.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -686,27 +687,6 @@ the total for a single motor. The efficiency is evaluated once at the
 unclipped operating point and reused for the rescale, so the reported
 power can land slightly above the limit when the efficiency at the
 clipped torque differs.</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="suboptimumg.vehicle.vehicle.Car.coast_forwards_dx">
-<span class="sig-name descname"><span class="pre">coast_forwards_dx</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">radius</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">distance_step</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">state</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/suboptimumg/vehicle/vehicle.html#Car.coast_forwards_dx"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#suboptimumg.vehicle.vehicle.Car.coast_forwards_dx" title="Link to this definition">#</a></dt>
-<dd><p>Lift off the throttle and coast (with regen) for one distance step.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>radius</strong> (<em>float</em>) – Radius of the current corner (m).</p></li>
-<li><p><strong>distance_step</strong> (<em>float</em>) – Distance to advance (m).</p></li>
-<li><p><strong>state</strong> (<a class="reference internal" href="suboptimumg.models.html#suboptimumg.models.SimulationState" title="suboptimumg.models.SimulationState"><em>SimulationState</em></a>) – Current simulation state.</p></li>
-</ul>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Updated simulation state after the step.</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="suboptimumg.models.html#suboptimumg.models.SimulationState" title="suboptimumg.models.SimulationState">SimulationState</a></p>
-</dd>
-</dl>
 </dd></dl>
 
 <dl class="py method">
@@ -934,7 +914,6 @@ simplification pending further investigation of longitudinal weight transfer beh
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#suboptimumg.vehicle.vehicle.Car.car_weight_distributor"><code class="docutils literal notranslate"><span class="pre">Car.car_weight_distributor()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#suboptimumg.vehicle.vehicle.Car.check_all_tires_valid_lateral_force"><code class="docutils literal notranslate"><span class="pre">Car.check_all_tires_valid_lateral_force()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#suboptimumg.vehicle.vehicle.Car.clip_drive_force_to_total_power_limit"><code class="docutils literal notranslate"><span class="pre">Car.clip_drive_force_to_total_power_limit()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#suboptimumg.vehicle.vehicle.Car.coast_forwards_dx"><code class="docutils literal notranslate"><span class="pre">Car.coast_forwards_dx()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#suboptimumg.vehicle.vehicle.Car.convert_rotating_mass_to_linear_mass"><code class="docutils literal notranslate"><span class="pre">Car.convert_rotating_mass_to_linear_mass()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#suboptimumg.vehicle.vehicle.Car.dc_bus_power"><code class="docutils literal notranslate"><span class="pre">Car.dc_bus_power()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#suboptimumg.vehicle.vehicle.Car.grip_limited_drive_force"><code class="docutils literal notranslate"><span class="pre">Car.grip_limited_drive_force()</span></code></a></li>

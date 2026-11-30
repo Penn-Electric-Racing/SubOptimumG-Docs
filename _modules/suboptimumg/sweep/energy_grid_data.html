@@ -359,7 +359,7 @@
 <a class="viewcode-back" href="../../../_autosummary/suboptimumg.sweep.energy_grid_data.html#suboptimumg.sweep.energy_grid_data.EnergyGridData">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">EnergyGridData</span><span class="p">(</span><span class="n">SweepData</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Results of an energy grid sweep: a `SweepData`, plus the solved coast trigger and feasibility.</span>
+<span class="sd">    Results of an energy grid sweep: a `SweepData`, plus the solved speed or power limit and feasibility.</span>
 
 <span class="sd">    Notes</span>
 <span class="sd">    -----</span>
@@ -368,8 +368,11 @@
 <span class="sd">    NaN otherwise.</span>
 <span class="sd">    """</span>
 
-    <span class="n">solved_coast_trigger</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
-        <span class="n">description</span><span class="o">=</span><span class="s2">"Coast trigger each point was simulated at (m/s)"</span>
+    <span class="n">solved_speed_limit</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"Speed limit each point was simulated at, NaN for a power limit search (m/s)"</span>
+    <span class="p">)</span>
+    <span class="n">solved_power_limit</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
+        <span class="n">description</span><span class="o">=</span><span class="s2">"Power limit each point was simulated at, NaN for a speed limit search (W)"</span>
     <span class="p">)</span>
     <span class="n">feasible</span><span class="p">:</span> <span class="n">NDArray</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">]</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span>
         <span class="n">description</span><span class="o">=</span><span class="s2">"1.0 where endurance fits in the usable energy, NaN where it does not or failed"</span>
@@ -404,9 +407,16 @@
         <span class="n">energy_grid_results</span> <span class="o">=</span> <span class="p">[</span><span class="n">_check_is_energy_grid_result</span><span class="p">(</span><span class="n">result</span><span class="p">)</span> <span class="k">for</span> <span class="n">result</span> <span class="ow">in</span> <span class="n">results</span><span class="p">]</span>
         <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span>
             <span class="o">**</span><span class="nb">dict</span><span class="p">(</span><span class="n">SweepData</span><span class="o">.</span><span class="n">from_results</span><span class="p">(</span><span class="n">plan</span><span class="p">,</span> <span class="n">results</span><span class="p">)),</span>
-            <span class="n">solved_coast_trigger</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span>
+            <span class="n">solved_speed_limit</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span>
                 <span class="p">[</span>
-                    <span class="n">np</span><span class="o">.</span><span class="n">nan</span> <span class="k">if</span> <span class="n">result</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">result</span><span class="o">.</span><span class="n">solved_coast_trigger</span>
+                    <span class="n">np</span><span class="o">.</span><span class="n">nan</span> <span class="k">if</span> <span class="n">result</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">result</span><span class="o">.</span><span class="n">solved_speed_limit</span>
+                    <span class="k">for</span> <span class="n">result</span> <span class="ow">in</span> <span class="n">energy_grid_results</span>
+                <span class="p">],</span>
+                <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">,</span>
+            <span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">shape</span><span class="p">),</span>
+            <span class="n">solved_power_limit</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span>
+                <span class="p">[</span>
+                    <span class="n">np</span><span class="o">.</span><span class="n">nan</span> <span class="k">if</span> <span class="n">result</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">result</span><span class="o">.</span><span class="n">solved_power_limit</span>
                     <span class="k">for</span> <span class="n">result</span> <span class="ow">in</span> <span class="n">energy_grid_results</span>
                 <span class="p">],</span>
                 <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">,</span>

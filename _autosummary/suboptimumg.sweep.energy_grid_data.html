@@ -484,7 +484,7 @@
 <dt class="sig sig-object py" id="suboptimumg.sweep.energy_grid_data.EnergyGridData">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">suboptimumg.sweep.energy_grid_data.</span></span><span class="sig-name descname"><span class="pre">EnergyGridData</span></span><a class="reference internal" href="../_modules/suboptimumg/sweep/energy_grid_data.html#EnergyGridData"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#suboptimumg.sweep.energy_grid_data.EnergyGridData" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="suboptimumg.sweep.sweep_data.html#suboptimumg.sweep.sweep_data.SweepData" title="suboptimumg.sweep.sweep_data.SweepData"><code class="xref py py-class docutils literal notranslate"><span class="pre">SweepData</span></code></a></p>
-<p>Results of an energy grid sweep: a <cite>SweepData</cite>, plus the solved coast trigger and feasibility.</p>
+<p>Results of an energy grid sweep: a <cite>SweepData</cite>, plus the solved speed or power limit and feasibility.</p>
 <p class="rubric">Notes</p>
 <p><cite>feasible</cite> is 1.0 where endurance fits in the usable energy, and NaN where it does not or the simulation failed.
 Interpolating it with <cite>fix_params</cite> therefore gives 1.0 only when every surrounding grid point used is feasible, and
@@ -574,7 +574,12 @@ NaN otherwise.</p>
 <td><p>Yes</p></td>
 <td></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#suboptimumg.sweep.energy_grid_data.EnergyGridData.solved_coast_trigger" title="suboptimumg.sweep.energy_grid_data.EnergyGridData.solved_coast_trigger"><code class="xref py py-obj docutils literal notranslate"><span class="pre">solved_coast_trigger</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#suboptimumg.sweep.energy_grid_data.EnergyGridData.solved_power_limit" title="suboptimumg.sweep.energy_grid_data.EnergyGridData.solved_power_limit"><code class="xref py py-obj docutils literal notranslate"><span class="pre">solved_power_limit</span></code></a></p></td>
+<td><p><code class="xref py py-class docutils literal notranslate"><span class="pre">NDArray</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">float64</span></code>]</p></td>
+<td><p>Yes</p></td>
+<td></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#suboptimumg.sweep.energy_grid_data.EnergyGridData.solved_speed_limit" title="suboptimumg.sweep.energy_grid_data.EnergyGridData.solved_speed_limit"><code class="xref py py-obj docutils literal notranslate"><span class="pre">solved_speed_limit</span></code></a></p></td>
 <td><p><code class="xref py py-class docutils literal notranslate"><span class="pre">NDArray</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">float64</span></code>]</p></td>
 <td><p>Yes</p></td>
 <td></td>
@@ -599,7 +604,8 @@ NaN otherwise.</p>
 <li><p><strong>endurance_t</strong> (<em>NDArray</em><em>[</em><em>float64</em><em>]</em>)</p></li>
 <li><p><strong>endurance_energy</strong> (<em>NDArray</em><em>[</em><em>float64</em><em>]</em>)</p></li>
 <li><p><strong>errors</strong> (<em>list</em><em>[</em><em>str</em><em>]</em>)</p></li>
-<li><p><strong>solved_coast_trigger</strong> (<em>NDArray</em><em>[</em><em>float64</em><em>]</em>)</p></li>
+<li><p><strong>solved_speed_limit</strong> (<em>NDArray</em><em>[</em><em>float64</em><em>]</em>)</p></li>
+<li><p><strong>solved_power_limit</strong> (<em>NDArray</em><em>[</em><em>float64</em><em>]</em>)</p></li>
 <li><p><strong>feasible</strong> (<em>NDArray</em><em>[</em><em>float64</em><em>]</em>)</p></li>
 </ul>
 </dd>
@@ -655,8 +661,13 @@ NaN otherwise.</p>
 </dd></dl>
 
 <dl class="py attribute">
-<dt class="sig sig-object py" id="suboptimumg.sweep.energy_grid_data.EnergyGridData.solved_coast_trigger">
-<span class="sig-name descname"><span class="pre">solved_coast_trigger</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">np.float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#suboptimumg.sweep.energy_grid_data.EnergyGridData.solved_coast_trigger" title="Link to this definition">#</a></dt>
+<dt class="sig sig-object py" id="suboptimumg.sweep.energy_grid_data.EnergyGridData.solved_power_limit">
+<span class="sig-name descname"><span class="pre">solved_power_limit</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">np.float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#suboptimumg.sweep.energy_grid_data.EnergyGridData.solved_power_limit" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="suboptimumg.sweep.energy_grid_data.EnergyGridData.solved_speed_limit">
+<span class="sig-name descname"><span class="pre">solved_speed_limit</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">np.float64</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#suboptimumg.sweep.energy_grid_data.EnergyGridData.solved_speed_limit" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
 
 <dl class="py method">
@@ -726,7 +737,8 @@ NaN otherwise.</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#suboptimumg.sweep.energy_grid_data.EnergyGridData.find_highest_feasible_point"><code class="docutils literal notranslate"><span class="pre">EnergyGridData.find_highest_feasible_point()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#suboptimumg.sweep.energy_grid_data.EnergyGridData.from_results"><code class="docutils literal notranslate"><span class="pre">EnergyGridData.from_results()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#suboptimumg.sweep.energy_grid_data.EnergyGridData.mask_infeasible"><code class="docutils literal notranslate"><span class="pre">EnergyGridData.mask_infeasible()</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#suboptimumg.sweep.energy_grid_data.EnergyGridData.solved_coast_trigger"><code class="docutils literal notranslate"><span class="pre">EnergyGridData.solved_coast_trigger</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#suboptimumg.sweep.energy_grid_data.EnergyGridData.solved_power_limit"><code class="docutils literal notranslate"><span class="pre">EnergyGridData.solved_power_limit</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#suboptimumg.sweep.energy_grid_data.EnergyGridData.solved_speed_limit"><code class="docutils literal notranslate"><span class="pre">EnergyGridData.solved_speed_limit</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#suboptimumg.sweep.energy_grid_data.EnergyGridData.stored_metric_names"><code class="docutils literal notranslate"><span class="pre">EnergyGridData.stored_metric_names()</span></code></a></li>
 </ul>
 </li>

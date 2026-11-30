@@ -1523,18 +1523,6 @@
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><a class="reference internal" href="#suboptimumg.vehicle.subsystem_models.PowertrainModel.coast_release_offset" title="suboptimumg.vehicle.subsystem_models.PowertrainModel.coast_release_offset"><code class="xref py py-obj docutils literal notranslate"><span class="pre">coast_release_offset</span></code></a></p></td>
-<td><p><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></p></td>
-<td><p>Yes</p></td>
-<td></td>
-<td><p>ge=0</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#suboptimumg.vehicle.subsystem_models.PowertrainModel.coast_trigger" title="suboptimumg.vehicle.subsystem_models.PowertrainModel.coast_trigger"><code class="xref py py-obj docutils literal notranslate"><span class="pre">coast_trigger</span></code></a></p></td>
-<td><p><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></p></td>
-<td><p>Yes</p></td>
-<td></td>
-<td><p>gt=0</p></td>
-</tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#suboptimumg.vehicle.subsystem_models.PowertrainModel.max_regen" title="suboptimumg.vehicle.subsystem_models.PowertrainModel.max_regen"><code class="xref py py-obj docutils literal notranslate"><span class="pre">max_regen</span></code></a></p></td>
 <td><p><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></p></td>
 <td><p>Yes</p></td>
@@ -1565,6 +1553,12 @@
 <td></td>
 <td><p>ge=0, le=1.0</p></td>
 </tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#suboptimumg.vehicle.subsystem_models.PowertrainModel.speed_limit" title="suboptimumg.vehicle.subsystem_models.PowertrainModel.speed_limit"><code class="xref py py-obj docutils literal notranslate"><span class="pre">speed_limit</span></code></a></p></td>
+<td><p><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></p></td>
+<td><p>Yes</p></td>
+<td></td>
+<td><p>gt=0</p></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -1577,15 +1571,11 @@
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><a class="reference internal" href="#suboptimumg.vehicle.subsystem_models.PowertrainModel.validate_coasting_can_end" title="suboptimumg.vehicle.subsystem_models.PowertrainModel.validate_coasting_can_end"><code class="xref py py-obj docutils literal notranslate"><span class="pre">validate_coasting_can_end</span></code></a></p></td>
-<td><p>after</p></td>
-<td><p><em>model</em></p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#suboptimumg.vehicle.subsystem_models.PowertrainModel.validate_ratio_plausible" title="suboptimumg.vehicle.subsystem_models.PowertrainModel.validate_ratio_plausible"><code class="xref py py-obj docutils literal notranslate"><span class="pre">validate_ratio_plausible</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#suboptimumg.vehicle.subsystem_models.PowertrainModel.validate_ratio_plausible" title="suboptimumg.vehicle.subsystem_models.PowertrainModel.validate_ratio_plausible"><code class="xref py py-obj docutils literal notranslate"><span class="pre">validate_ratio_plausible</span></code></a></p></td>
 <td><p>after</p></td>
 <td><p><a class="reference internal" href="#suboptimumg.vehicle.subsystem_models.PowertrainModel.ratio" title="suboptimumg.vehicle.subsystem_models.PowertrainModel.ratio"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ratio</span></code></a></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#suboptimumg.vehicle.subsystem_models.PowertrainModel.validate_regen_config" title="suboptimumg.vehicle.subsystem_models.PowertrainModel.validate_regen_config"><code class="xref py py-obj docutils literal notranslate"><span class="pre">validate_regen_config</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#suboptimumg.vehicle.subsystem_models.PowertrainModel.validate_regen_config" title="suboptimumg.vehicle.subsystem_models.PowertrainModel.validate_regen_config"><code class="xref py py-obj docutils literal notranslate"><span class="pre">validate_regen_config</span></code></a></p></td>
 <td><p>after</p></td>
 <td><p><em>model</em></p></td>
 </tr>
@@ -1599,22 +1589,11 @@
 <li><p><strong>ratio</strong> (<em>Annotated</em><em>[</em><em>float</em><em>, </em><em>Gt</em><em>(</em><em>gt=0</em><em>)</em><em>]</em>)</p></li>
 <li><p><strong>regen_percent</strong> (<em>Annotated</em><em>[</em><em>float</em><em>, </em><em>Ge</em><em>(</em><em>ge=0</em><em>)</em><em>, </em><em>Le</em><em>(</em><em>le=1.0</em><em>)</em><em>]</em>)</p></li>
 <li><p><strong>max_regen</strong> (<em>Annotated</em><em>[</em><em>int</em><em>, </em><em>Ge</em><em>(</em><em>ge=0</em><em>)</em><em>]</em>)</p></li>
-<li><p><strong>coast_trigger</strong> (<em>Annotated</em><em>[</em><em>float</em><em>, </em><em>Gt</em><em>(</em><em>gt=0</em><em>)</em><em>]</em>)</p></li>
-<li><p><strong>coast_release_offset</strong> (<em>Annotated</em><em>[</em><em>float</em><em>, </em><em>Ge</em><em>(</em><em>ge=0</em><em>)</em><em>]</em>)</p></li>
+<li><p><strong>speed_limit</strong> (<em>Annotated</em><em>[</em><em>float</em><em>, </em><em>Gt</em><em>(</em><em>gt=0</em><em>)</em><em>]</em>)</p></li>
 <li><p><strong>moi_gb</strong> (<em>float</em>)</p></li>
 </ul>
 </dd>
 </dl>
-<dl class="py attribute">
-<dt class="sig sig-object py" id="suboptimumg.vehicle.subsystem_models.PowertrainModel.coast_release_offset">
-<span class="sig-name descname"><span class="pre">coast_release_offset</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#suboptimumg.vehicle.subsystem_models.PowertrainModel.coast_release_offset" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="suboptimumg.vehicle.subsystem_models.PowertrainModel.coast_trigger">
-<span class="sig-name descname"><span class="pre">coast_trigger</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#suboptimumg.vehicle.subsystem_models.PowertrainModel.coast_trigger" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
-
 <dl class="py attribute">
 <dt class="sig sig-object py" id="suboptimumg.vehicle.subsystem_models.PowertrainModel.max_regen">
 <span class="sig-name descname"><span class="pre">max_regen</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span></span><a class="headerlink" href="#suboptimumg.vehicle.subsystem_models.PowertrainModel.max_regen" title="Link to this definition">#</a></dt>
@@ -1640,19 +1619,10 @@
 <span class="sig-name descname"><span class="pre">regen_percent</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#suboptimumg.vehicle.subsystem_models.PowertrainModel.regen_percent" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
 
-<dl class="py method">
-<dt class="sig sig-object py" id="suboptimumg.vehicle.subsystem_models.PowertrainModel.validate_coasting_can_end">
-<span class="sig-name descname"><span class="pre">validate_coasting_can_end</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/suboptimumg/vehicle/subsystem_models.html#PowertrainModel.validate_coasting_can_end"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#suboptimumg.vehicle.subsystem_models.PowertrainModel.validate_coasting_can_end" title="Link to this definition">#</a></dt>
-<dd><p>Ensure the car can stop coasting.</p>
-<p class="rubric">Notes</p>
-<p>Coasting ends once speed drops below <cite>coast_trigger - coast_release_offset</cite>. If that
-speed is zero or less, the car coasts until it stops and the lap simulation fails.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="#suboptimumg.vehicle.subsystem_models.PowertrainModel" title="suboptimumg.vehicle.subsystem_models.PowertrainModel"><em>PowertrainModel</em></a></p>
-</dd>
-</dl>
-</dd></dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="suboptimumg.vehicle.subsystem_models.PowertrainModel.speed_limit">
+<span class="sig-name descname"><span class="pre">speed_limit</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#suboptimumg.vehicle.subsystem_models.PowertrainModel.speed_limit" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="suboptimumg.vehicle.subsystem_models.PowertrainModel.validate_ratio_plausible">
@@ -2047,14 +2017,12 @@ inch range.</p>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#suboptimumg.vehicle.subsystem_models.PowertrainModel"><code class="docutils literal notranslate"><span class="pre">PowertrainModel</span></code></a><ul class="nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#suboptimumg.vehicle.subsystem_models.PowertrainModel.coast_release_offset"><code class="docutils literal notranslate"><span class="pre">PowertrainModel.coast_release_offset</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#suboptimumg.vehicle.subsystem_models.PowertrainModel.coast_trigger"><code class="docutils literal notranslate"><span class="pre">PowertrainModel.coast_trigger</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#suboptimumg.vehicle.subsystem_models.PowertrainModel.max_regen"><code class="docutils literal notranslate"><span class="pre">PowertrainModel.max_regen</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#suboptimumg.vehicle.subsystem_models.PowertrainModel.moi_gb"><code class="docutils literal notranslate"><span class="pre">PowertrainModel.moi_gb</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#suboptimumg.vehicle.subsystem_models.PowertrainModel.motor"><code class="docutils literal notranslate"><span class="pre">PowertrainModel.motor</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#suboptimumg.vehicle.subsystem_models.PowertrainModel.ratio"><code class="docutils literal notranslate"><span class="pre">PowertrainModel.ratio</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#suboptimumg.vehicle.subsystem_models.PowertrainModel.regen_percent"><code class="docutils literal notranslate"><span class="pre">PowertrainModel.regen_percent</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#suboptimumg.vehicle.subsystem_models.PowertrainModel.validate_coasting_can_end"><code class="docutils literal notranslate"><span class="pre">PowertrainModel.validate_coasting_can_end()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#suboptimumg.vehicle.subsystem_models.PowertrainModel.speed_limit"><code class="docutils literal notranslate"><span class="pre">PowertrainModel.speed_limit</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#suboptimumg.vehicle.subsystem_models.PowertrainModel.validate_ratio_plausible"><code class="docutils literal notranslate"><span class="pre">PowertrainModel.validate_ratio_plausible()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#suboptimumg.vehicle.subsystem_models.PowertrainModel.validate_regen_config"><code class="docutils literal notranslate"><span class="pre">PowertrainModel.validate_regen_config()</span></code></a></li>
 </ul>

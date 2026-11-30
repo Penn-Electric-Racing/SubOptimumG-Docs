@@ -345,19 +345,26 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">.energy_grid_data</span><span class="w"> </span><span class="kn">import</span> <span class="n">EnergyGridData</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.energy_grid_simulator</span><span class="w"> </span><span class="kn">import</span> <span class="n">EnergyGridSimulator</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.executor</span><span class="w"> </span><span class="kn">import</span> <span class="n">SweepExecutor</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConfigurationResult</span><span class="p">,</span> <span class="n">SweepInput</span><span class="p">,</span> <span class="n">SweepPlan</span><span class="p">,</span> <span class="n">VehicleDependency</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.models</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">ConfigurationResult</span><span class="p">,</span>
+    <span class="n">PowerLimitSearch</span><span class="p">,</span>
+    <span class="n">SweepInput</span><span class="p">,</span>
+    <span class="n">SweepPlan</span><span class="p">,</span>
+    <span class="n">VehicleDependency</span><span class="p">,</span>
+<span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.multiprocessed_executor</span><span class="w"> </span><span class="kn">import</span> <span class="n">MultiprocessSweepExecutor</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.sweep_data</span><span class="w"> </span><span class="kn">import</span> <span class="n">SweepData</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.sweeper</span><span class="w"> </span><span class="kn">import</span> <span class="n">GridSweeper</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">.types</span><span class="w"> </span><span class="kn">import</span> <span class="n">Metric</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.types</span><span class="w"> </span><span class="kn">import</span> <span class="n">EnergyGridMetric</span><span class="p">,</span> <span class="n">Metric</span>
 
 
 <div class="viewcode-block" id="EnergyGridSweeper">
 <a class="viewcode-back" href="../../../_autosummary/suboptimumg.sweep.energy_grid_sweeper.html#suboptimumg.sweep.energy_grid_sweeper.EnergyGridSweeper">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">EnergyGridSweeper</span><span class="p">(</span><span class="n">GridSweeper</span><span class="p">[</span><span class="n">EnergyGridData</span><span class="p">]):</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    N-dimensional sweeper that runs every point at the coast trigger that spends exactly the usable pack energy over</span>
-<span class="sd">    endurance.</span>
+<span class="sd">    N-dimensional sweeper that runs every point at the speed or power limit that spends exactly the usable pack</span>
+<span class="sd">    energy</span>
+<span class="sd">    over endurance.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -369,9 +376,10 @@
 <span class="sd">        Functions that take the vehicle model, with a point's swept values applied, and return other parameters to</span>
 <span class="sd">        change at that point</span>
 <span class="sd">    executor : SweepExecutor, optional</span>
-<span class="sd">        How simulations are run. Its simulator must be an `EnergyGridSimulator` (default runs the default coast trigger</span>
+<span class="sd">        How simulations are run. Its simulator must be an `EnergyGridSimulator` (default runs the default speed limit</span>
 <span class="sd">        search in a process pool). To change the search configurations, pass or assign a new executor, e.g.</span>
-<span class="sd">        `MultiprocessSweepExecutor(EnergyGridSimulator(CoastTriggerSearch(bounds=(12, 35))))`</span>
+<span class="sd">        `MultiprocessSweepExecutor(EnergyGridSimulator(SpeedLimitSearch(bounds=(12, 35))))`. To search the power limit</span>
+<span class="sd">        instead, use a `PowerLimitSearch`.</span>
 <span class="sd">    mask_infeasible : bool, optional</span>
 <span class="sd">        Whether plots and point queries treat infeasible points as NaN (default is True). This flag can be changed after</span>
 <span class="sd">        construction to see and analyze the event results at infeasible points.</span>
@@ -398,7 +406,21 @@
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">mask_infeasible</span><span class="p">()</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">mask_infeasible</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_grid_plot_metrics</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">show_event_times</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Metric</span><span class="p">]:</span>
-        <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">TIME_GRID_PLOT</span> <span class="k">if</span> <span class="n">show_event_times</span> <span class="k">else</span> <span class="n">ENERGY_GRID_PLOT</span><span class="p">)</span></div>
+        <span class="k">if</span> <span class="n">show_event_times</span><span class="p">:</span>
+            <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">TIME_GRID_PLOT</span><span class="p">)</span>
+        <span class="n">simulator</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">executor</span><span class="o">.</span><span class="n">simulator</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">simulator</span><span class="p">,</span> <span class="n">EnergyGridSimulator</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span>
+            <span class="n">simulator</span><span class="o">.</span><span class="n">search</span><span class="p">,</span> <span class="n">PowerLimitSearch</span>
+        <span class="p">):</span>
+            <span class="k">return</span> <span class="p">[</span>
+                <span class="p">(</span>
+                    <span class="n">EnergyGridMetric</span><span class="o">.</span><span class="n">SOLVED_POWER_LIMIT</span>
+                    <span class="k">if</span> <span class="n">metric</span> <span class="ow">is</span> <span class="n">EnergyGridMetric</span><span class="o">.</span><span class="n">SOLVED_SPEED_LIMIT</span>
+                    <span class="k">else</span> <span class="n">metric</span>
+                <span class="p">)</span>
+                <span class="k">for</span> <span class="n">metric</span> <span class="ow">in</span> <span class="n">ENERGY_GRID_PLOT</span>
+            <span class="p">]</span>
+        <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">ENERGY_GRID_PLOT</span><span class="p">)</span></div>
 
 </pre></div>
 

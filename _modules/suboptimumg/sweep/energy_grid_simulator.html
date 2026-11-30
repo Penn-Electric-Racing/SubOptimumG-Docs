@@ -338,42 +338,45 @@
   <h1>Source code for suboptimumg.sweep.energy_grid_simulator</h1><div class="highlight"><pre>
 <span></span><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">cache</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.optimize</span><span class="w"> </span><span class="kn">import</span> <span class="n">brentq</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">..compsim.competition</span><span class="w"> </span><span class="kn">import</span> <span class="n">Competition</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">..compsim.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">CompetitionData</span><span class="p">,</span> <span class="n">EventResults</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..vehicle.subsystem_models</span><span class="w"> </span><span class="kn">import</span> <span class="n">DriveSetup</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.models</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">CarConfiguration</span><span class="p">,</span>
-    <span class="n">CoastTriggerSearch</span><span class="p">,</span>
-    <span class="n">CoastTriggerSolution</span><span class="p">,</span>
     <span class="n">EnergyGridSuccess</span><span class="p">,</span>
+    <span class="n">LimitSolution</span><span class="p">,</span>
+    <span class="n">PowerLimitSearch</span><span class="p">,</span>
+    <span class="n">SpeedLimitSearch</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.simulator</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConfigurationSimulator</span><span class="p">,</span> <span class="n">build_competition</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">.types</span><span class="w"> </span><span class="kn">import</span> <span class="n">COAST_TRIGGER_PARAM</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.types</span><span class="w"> </span><span class="kn">import</span> <span class="n">MOTOR_POWER_LIMIT_PARAM</span><span class="p">,</span> <span class="n">SPEED_LIMIT_PARAM</span><span class="p">,</span> <span class="n">TOTAL_POWER_LIMIT_PARAM</span>
 
 
 <div class="viewcode-block" id="EnergyGridSimulator">
 <a class="viewcode-back" href="../../../_autosummary/suboptimumg.sweep.energy_grid_simulator.html#suboptimumg.sweep.energy_grid_simulator.EnergyGridSimulator">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">EnergyGridSimulator</span><span class="p">(</span><span class="n">ConfigurationSimulator</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    Runs a configuration at the coast trigger that spends exactly the usable pack energy.</span>
+<span class="sd">    Runs a configuration at the speed or power limit that spends exactly the usable pack energy.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
-<span class="sd">    search : CoastTriggerSearch, optional</span>
-<span class="sd">        Bounds and accuracy of the coast trigger search</span>
+<span class="sd">    search : SpeedLimitSearch | PowerLimitSearch, optional</span>
+<span class="sd">        Which limit to search, with the bounds and accuracy of the search (default is a speed limit search)</span>
 <span class="sd">    """</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">search</span><span class="p">:</span> <span class="n">CoastTriggerSearch</span> <span class="o">=</span> <span class="n">CoastTriggerSearch</span><span class="p">())</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">search</span><span class="p">:</span> <span class="n">SpeedLimitSearch</span> <span class="o">|</span> <span class="n">PowerLimitSearch</span> <span class="o">=</span> <span class="n">SpeedLimitSearch</span><span class="p">())</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">search</span> <span class="o">=</span> <span class="n">search</span>
 
 <div class="viewcode-block" id="EnergyGridSimulator.simulate">
 <a class="viewcode-back" href="../../../_autosummary/suboptimumg.sweep.energy_grid_simulator.html#suboptimumg.sweep.energy_grid_simulator.EnergyGridSimulator.simulate">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">simulate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">base</span><span class="p">:</span> <span class="n">CompetitionData</span><span class="p">,</span> <span class="n">configuration</span><span class="p">:</span> <span class="n">CarConfiguration</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">EnergyGridSuccess</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Simulate one configuration, searching for its coast trigger on endurance.</span>
+<span class="sd">        Simulate one configuration, searching for its speed or power limit on endurance.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -385,14 +388,15 @@
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
 <span class="sd">        EnergyGridSuccess</span>
-<span class="sd">            The results at the solved coast trigger, with empty warnings</span>
+<span class="sd">            The results at the solved limit, with empty warnings</span>
 
 <span class="sd">        Notes</span>
 <span class="sd">        -----</span>
-<span class="sd">        The coast trigger only affects endurance, so accel, skidpad and autocross run once.</span>
+<span class="sd">        The solved limit only affects endurance, so accel, skidpad and autocross run once, without it.</span>
 <span class="sd">        """</span>
         <span class="n">competition</span> <span class="o">=</span> <span class="n">build_competition</span><span class="p">(</span><span class="n">base</span><span class="p">,</span> <span class="n">configuration</span><span class="p">)</span>
-        <span class="n">solution</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">solve_coast_trigger</span><span class="p">(</span><span class="n">competition</span><span class="p">)</span>
+        <span class="n">solution</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">solve_limit</span><span class="p">(</span><span class="n">competition</span><span class="p">)</span>
+        <span class="n">searches_power</span> <span class="o">=</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">search</span><span class="p">,</span> <span class="n">PowerLimitSearch</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">EnergyGridSuccess</span><span class="p">(</span>
             <span class="n">results</span><span class="o">=</span><span class="n">competition</span><span class="o">.</span><span class="n">score_events</span><span class="p">(</span>
                 <span class="n">competition</span><span class="o">.</span><span class="n">accel_event</span><span class="p">(),</span>
@@ -401,46 +405,54 @@
                 <span class="n">solution</span><span class="o">.</span><span class="n">endurance_results</span><span class="p">,</span>
             <span class="p">),</span>
             <span class="n">warnings</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span>
-            <span class="n">solved_coast_trigger</span><span class="o">=</span><span class="n">solution</span><span class="o">.</span><span class="n">coast_trigger</span><span class="p">,</span>
+            <span class="n">solved_speed_limit</span><span class="o">=</span><span class="n">math</span><span class="o">.</span><span class="n">nan</span> <span class="k">if</span> <span class="n">searches_power</span> <span class="k">else</span> <span class="n">solution</span><span class="o">.</span><span class="n">limit</span><span class="p">,</span>
+            <span class="n">solved_power_limit</span><span class="o">=</span><span class="n">solution</span><span class="o">.</span><span class="n">limit</span> <span class="k">if</span> <span class="n">searches_power</span> <span class="k">else</span> <span class="n">math</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span>
             <span class="n">feasible</span><span class="o">=</span><span class="n">solution</span><span class="o">.</span><span class="n">feasible</span><span class="p">,</span>
         <span class="p">)</span></div>
 
 
-<div class="viewcode-block" id="EnergyGridSimulator.solve_coast_trigger">
-<a class="viewcode-back" href="../../../_autosummary/suboptimumg.sweep.energy_grid_simulator.html#suboptimumg.sweep.energy_grid_simulator.EnergyGridSimulator.solve_coast_trigger">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">solve_coast_trigger</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">competition</span><span class="p">:</span> <span class="n">Competition</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CoastTriggerSolution</span><span class="p">:</span>
+<div class="viewcode-block" id="EnergyGridSimulator.solve_limit">
+<a class="viewcode-back" href="../../../_autosummary/suboptimumg.sweep.energy_grid_simulator.html#suboptimumg.sweep.energy_grid_simulator.EnergyGridSimulator.solve_limit">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">solve_limit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">competition</span><span class="p">:</span> <span class="n">Competition</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">LimitSolution</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Find the highest coast trigger whose endurance fits in the car's usable energy.</span>
+<span class="sd">        Find the highest speed or power limit whose endurance fits in the car's usable energy.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        competition : Competition</span>
-<span class="sd">            The competition to search. Its car's coast trigger is changed.</span>
+<span class="sd">            The competition to search. A speed limit search leaves its car at the last speed limit tried.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        CoastTriggerSolution</span>
-<span class="sd">            The coast trigger, whether endurance fits, and the endurance run at that coast trigger</span>
+<span class="sd">        LimitSolution</span>
+<span class="sd">            The limit, whether endurance fits, and the endurance run at that limit</span>
+
+<span class="sd">        Notes</span>
+<span class="sd">        -----</span>
+<span class="sd">        A power limit search runs endurance without the speed limit, and puts the car's own power limit back afterwards.</span>
 <span class="sd">        """</span>
+        <span class="n">searches_power</span> <span class="o">=</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">search</span><span class="p">,</span> <span class="n">PowerLimitSearch</span><span class="p">)</span>
+        <span class="n">limit_param</span> <span class="o">=</span> <span class="n">_power_limit_param</span><span class="p">(</span><span class="n">competition</span><span class="p">)</span> <span class="k">if</span> <span class="n">searches_power</span> <span class="k">else</span> <span class="n">SPEED_LIMIT_PARAM</span>
+        <span class="n">original_limit</span> <span class="o">=</span> <span class="n">competition</span><span class="o">.</span><span class="n">mycar</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">get_parameter</span><span class="p">(</span><span class="n">limit_param</span><span class="p">)</span>
 
         <span class="nd">@cache</span>
-        <span class="k">def</span><span class="w"> </span><span class="nf">run_endurance</span><span class="p">(</span><span class="n">coast_trigger</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">EventResults</span><span class="p">:</span>
-            <span class="n">competition</span><span class="o">.</span><span class="n">mycar</span><span class="o">.</span><span class="n">modify_params</span><span class="p">(</span><span class="n">COAST_TRIGGER_PARAM</span><span class="p">,</span> <span class="n">coast_trigger</span><span class="p">)</span>
-            <span class="k">return</span> <span class="n">competition</span><span class="o">.</span><span class="n">endurance_event</span><span class="p">()</span>
+        <span class="k">def</span><span class="w"> </span><span class="nf">run_endurance</span><span class="p">(</span><span class="n">limit</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">EventResults</span><span class="p">:</span>
+            <span class="n">competition</span><span class="o">.</span><span class="n">mycar</span><span class="o">.</span><span class="n">modify_params</span><span class="p">(</span><span class="n">limit_param</span><span class="p">,</span> <span class="n">limit</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">competition</span><span class="o">.</span><span class="n">endurance_event</span><span class="p">(</span><span class="n">use_speed_limit</span><span class="o">=</span><span class="ow">not</span> <span class="n">searches_power</span><span class="p">)</span>
 
-        <span class="k">def</span><span class="w"> </span><span class="nf">energy_over_budget</span><span class="p">(</span><span class="n">coast_trigger</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+        <span class="k">def</span><span class="w"> </span><span class="nf">energy_over_budget</span><span class="p">(</span><span class="n">limit</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
             <span class="k">return</span> <span class="p">(</span>
-                <span class="n">competition</span><span class="o">.</span><span class="n">endurance_consumed_energy</span><span class="p">(</span><span class="n">run_endurance</span><span class="p">(</span><span class="n">coast_trigger</span><span class="p">))</span>
+                <span class="n">competition</span><span class="o">.</span><span class="n">endurance_consumed_energy</span><span class="p">(</span><span class="n">run_endurance</span><span class="p">(</span><span class="n">limit</span><span class="p">))</span>
                 <span class="o">-</span> <span class="n">competition</span><span class="o">.</span><span class="n">mycar</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">accum</span><span class="o">.</span><span class="n">usable_energy</span>
             <span class="p">)</span>
 
         <span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">search</span><span class="o">.</span><span class="n">bounds</span>
         <span class="k">if</span> <span class="n">energy_over_budget</span><span class="p">(</span><span class="n">high</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="n">coast_trigger</span><span class="p">,</span> <span class="n">feasible</span> <span class="o">=</span> <span class="n">high</span><span class="p">,</span> <span class="kc">True</span>
+            <span class="n">limit</span><span class="p">,</span> <span class="n">feasible</span> <span class="o">=</span> <span class="n">high</span><span class="p">,</span> <span class="kc">True</span>
         <span class="k">elif</span> <span class="n">energy_over_budget</span><span class="p">(</span><span class="n">low</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="n">coast_trigger</span><span class="p">,</span> <span class="n">feasible</span> <span class="o">=</span> <span class="n">low</span><span class="p">,</span> <span class="kc">False</span>
+            <span class="n">limit</span><span class="p">,</span> <span class="n">feasible</span> <span class="o">=</span> <span class="n">low</span><span class="p">,</span> <span class="kc">False</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="n">coast_trigger</span> <span class="o">=</span> <span class="n">brentq</span><span class="p">(</span>
+            <span class="n">limit</span> <span class="o">=</span> <span class="n">brentq</span><span class="p">(</span>
                 <span class="n">energy_over_budget</span><span class="p">,</span>
                 <span class="n">low</span><span class="p">,</span>
                 <span class="n">high</span><span class="p">,</span>
@@ -448,13 +460,21 @@
                 <span class="n">maxiter</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">search</span><span class="o">.</span><span class="n">max_iterations</span><span class="p">,</span>
             <span class="p">)</span>
             <span class="n">feasible</span> <span class="o">=</span> <span class="kc">True</span>
-        <span class="k">return</span> <span class="n">CoastTriggerSolution</span><span class="p">(</span>
-            <span class="n">coast_trigger</span><span class="o">=</span><span class="n">coast_trigger</span><span class="p">,</span>
-            <span class="n">feasible</span><span class="o">=</span><span class="n">feasible</span><span class="p">,</span>
-            <span class="n">endurance_results</span><span class="o">=</span><span class="n">run_endurance</span><span class="p">(</span><span class="n">coast_trigger</span><span class="p">),</span>
-        <span class="p">)</span></div>
+        <span class="n">solution</span> <span class="o">=</span> <span class="n">LimitSolution</span><span class="p">(</span>
+            <span class="n">limit</span><span class="o">=</span><span class="n">limit</span><span class="p">,</span> <span class="n">feasible</span><span class="o">=</span><span class="n">feasible</span><span class="p">,</span> <span class="n">endurance_results</span><span class="o">=</span><span class="n">run_endurance</span><span class="p">(</span><span class="n">limit</span><span class="p">)</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="n">searches_power</span><span class="p">:</span>
+            <span class="n">competition</span><span class="o">.</span><span class="n">mycar</span><span class="o">.</span><span class="n">modify_params</span><span class="p">(</span><span class="n">limit_param</span><span class="p">,</span> <span class="n">original_limit</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">solution</span></div>
 </div>
 
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_power_limit_param</span><span class="p">(</span><span class="n">competition</span><span class="p">:</span> <span class="n">Competition</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Name of the power limit that binds on the competition's car: total on 4WD, the motor's otherwise."""</span>
+    <span class="k">if</span> <span class="n">competition</span><span class="o">.</span><span class="n">mycar</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">pwrtn</span><span class="o">.</span><span class="n">motor</span><span class="o">.</span><span class="n">setup</span> <span class="o">==</span> <span class="n">DriveSetup</span><span class="o">.</span><span class="n">FOUR_WHEEL_DRIVE</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">TOTAL_POWER_LIMIT_PARAM</span>
+    <span class="k">return</span> <span class="n">MOTOR_POWER_LIMIT_PARAM</span>
 </pre></div>
 
                 </article>
